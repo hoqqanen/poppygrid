@@ -183,7 +183,7 @@ Rules simulated (`src/game.rs`, `game`, `game2`, `game3`): deal k table cards an
 | 45 | 5 | 79 / 81 | 28 / 31 | 5.9 / 7.5 | **1.1 / 1.4** | 0.2 / 0.2 |
 | 32 | 4, random deck | 49 / 56 | 20 / 27 | 8.9 / 12 | 3.6 / 5.2 | 1.7 / 2.6 |
 
-No-repeat matters here too. Without it, bad decks run 10–30× worse at the same settings.
+No-repeat matters here too. Without it, bad games are 20–90× more common at the same table sizes.
 
 ### Safety vs difficulty (`results/game_difficulty.txt`, N=32 and 40)
 
