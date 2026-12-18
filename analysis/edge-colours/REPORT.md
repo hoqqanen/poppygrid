@@ -166,3 +166,37 @@ Mean count and P(at least one), with a random special and a random table:
 | 60, 5 | 0.9 (60%) | 2.1 (88%) | 4.2 (98%) | 11.9 (100%) | 25 |
 
 The typical counts hardly depend on N, only on C and k. With 5 colours per axis and a 5–6 card table, the special usually has 1–6 completions, which is a good range for a search puzzle. The guarantee, by contrast, sits far out in the tail (16–21 cards at N=45–60).
+
+## Playing a whole game: chance of ever hitting a bad deal
+
+Rules simulated (`src/game.rs`, `game`, `game2`, `game3`): deal k table cards and flip a target. Each turn the players collect the target plus 3 table cards that form a 2×2 with it, choosing at random when several exist. Then refill 3 cards and flip a new target. The game ends cleanly when the deck can't supply 3 refills plus a target. A **bad deal** is a target with no 2×2 on the table. Each row uses 6 printed decks × 20k shuffled games, balanced colours, and no card with a repeated colour on opposite edges (no-repeat).
+
+### % of games with a bad deal (median deck / worst deck), `results/game_stall.txt`
+
+| N | C | k=5 | k=6 | k=7 | k=8 | k=9 |
+|---|---|---|---|---|---|---|
+| 24 | 4 | 5.2 / 8.9 | **0.5 / 1.2** | 0.1 / 0.2 | 0 | 0 |
+| 32 | 3 | **0.9 / 1.1** | 0.1 / 0.1 | 0 | 0 | 0 |
+| 32 | 4 | 8.6 / 14.7 | **0.9 / 1.9** | 0.1 / 0.2 | 0 | 0 |
+| 32 | 5 | 68 / 73 | 22 / 27 | 4.2 / 6.5 | **0.6 / 1.1** | 0.1 / 0.2 |
+| 40 | 5 | 69 / 76 | 18 / 24 | 2.8 / 4.7 | **0.4 / 0.6** | 0.0 / 0.1 |
+| 45 | 5 | 79 / 81 | 28 / 31 | 5.9 / 7.5 | **1.1 / 1.4** | 0.2 / 0.2 |
+| 32 | 4, random deck | 49 / 56 | 20 / 27 | 8.9 / 12 | 3.6 / 5.2 | 1.7 / 2.6 |
+
+No-repeat matters here too. Without it, bad decks run 10–30× worse at the same settings.
+
+### Safety vs difficulty (`results/game_difficulty.txt`, N=32 and 40)
+
+| C/axis | table size for ≤1% bad games | options per turn | share of table triples that work |
+|---|---|---|---|
+| 3 | 5 | 8 | 79% |
+| 4 | 6 | 8.5 | 42% |
+| 5 | 8 | 11 | 20% |
+| 6 | 10 | 12 | 10% |
+| 7 | 12 | 12 | 5.5% |
+| 8 | 14 | 11–12 | 3.2% |
+
+- **Safety depends on the average number of options per turn.** About 11–12 options on average keeps the per-turn risk near 0.1%, which is ≤1% over a game of 6–9 turns, whatever the palette.
+- **Difficulty depends on the palette.** The share of table triples that work is set by colours per axis and doesn't change with table size. More colours plus a bigger table gives the same safety with a harder search.
+- **The risk per turn is flat over the game** (`results/game_options.txt`). Collecting sets doesn't leave an accumulating pile of awkward cards, so the chance of a bad game is about turns × per-turn risk, and shorter decks are proportionally safer.
+- Bigger tables use up the deck faster: N=32 gives 7 turns at k=6 but only 5 at k=12.
