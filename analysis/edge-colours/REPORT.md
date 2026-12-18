@@ -121,12 +121,12 @@ The rule gets most of the optimizer's gain at N=30, and part of it at larger N. 
 
 Distinct 4-card sets that form a 2×2 in a random hand, for single decks with G = 9–11 (20k deals per hand size). A set that can be laid out several ways counts once.
 
-| deck | G | mean at 6 / 7 / 8 cards | mean at G cards | middle 80% at G |
+| deck | G | mean at 6 / 7 / 8 cards | mean at G cards | most common range at G |
 |---|---|---|---|---|
-| uniform N=30, 4/axis | 9 | 4.9 / 11.4 / 22.8 | 41 | 20–50 |
-| uniform N=30, 5/axis | 10 | 2.8 / 6.6 / 13.2 | 40 | 30–49 |
-| uniform N=45, 4/axis | 10 | 5.7 / 13.3 / 26.6 | 80 | 50–99 |
-| uniform N=60, 4/axis | 10 | 5.3 / 12.5 / 25.0 | 75 | 30–99 |
-| designed N=45, 2 common + 22 rare | 9 | 7.2 / 16.8 / 33.5 | 60 | 30–99 |
+| uniform N=30, 4/axis | 9 | 4.9 / 11.4 / 22.8 | 41 | 30–49 (59%) |
+| uniform N=30, 5/axis | 10 | 2.8 / 6.6 / 13.2 | 40 | 30–49 (67%) |
+| uniform N=45, 4/axis | 10 | 5.7 / 13.3 / 26.6 | 80 | 50–99 (82%) |
+| uniform N=60, 4/axis | 10 | 5.3 / 12.5 / 25.0 | 75 | 50–99 (78%) |
+| designed N=45, 2 common + 22 rare | 9 | 7.2 / 16.8 / 33.5 | 60 | 50–99 (67%) |
 
 The distributions are narrow and right-skewed. Once a hand is big enough to be guaranteed a 2×2, it almost always holds dozens. A hand with exactly one 2×2 is rare from 7 cards on (≤ 2%). Heavy-tailed decks have a thin extra tail of near-empty hands (about 0.5% with exactly 1 at 7 cards), made of the cards that carry rare edges.
