@@ -6,10 +6,10 @@
 - `make_pdf.py deck36.csv edge_deck_36cards.pdf`: makes 3 US Letter sheets of 12 cards each (1.95″ × 3.2″). No dependencies. The PDF isn't committed; regenerate it with this command.
 
 Colours (from the Okabe–Ito palette, which stays readable with the common forms of colour blindness):
-- Long edges (left/right): 0 orange, 1 black, 2 sky blue, 3 green, 4 yellow, 5 pink.
-- Short edges (top/bottom): 2 sky blue, 3 green, 4 yellow, 5 pink, 6 vermillion, 7 grey.
+- Long edges (left/right): 0 orange, 1 purple, 2 sky blue, 3 green, 4 yellow, 5 pink.
+- Short edges (top/bottom): 2 sky blue, 3 green, 4 yellow, 5 pink, 6 vermillion, 7 navy.
 
-Long and short edges never touch, so a colour only has to be told apart from colours on the same kind of edge. The look-alike pairs (orange/vermillion, black/grey) are split across the two kinds. The two extra colours just make "4 different colours per card" cheap; they don't change which cards match. Dark blue isn't used because it printed too close to sky blue.
+Long and short edges never touch, so a colour only has to be told apart from colours on the same kind of edge. Orange and vermillion are split across the two kinds, so they never have to be told apart. Purple (long edges) is a deep violet, well apart from pink. Navy (short edges) is much darker than sky blue. The two extra colours just make "4 different colours per card" cheap; they don't change which cards match. A mid blue isn't used because it printed too close to sky blue.
 
 ## Printing and cutting
 Print at 100% (no "fit to page"). Stack the 3 sheets and cut together:
