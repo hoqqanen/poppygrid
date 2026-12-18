@@ -1,4 +1,5 @@
 mod core;
+mod special;
 use crate::core::*;
 use rayon::prelude::*;
 use std::time::Duration;
@@ -28,6 +29,9 @@ fn main() {
         "opt" => opt(),
         "rule" => rule(),
         "draws" => draws(),
+        "special" => special::run(),
+        "special2" => special::run2(),
+        "special3" => special::run3(),
         _ => eprintln!("unknown"),
     }
 }

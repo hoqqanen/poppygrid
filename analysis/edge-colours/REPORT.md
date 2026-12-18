@@ -130,3 +130,39 @@ Distinct 4-card sets that form a 2×2 in a random hand, for single decks with G 
 | designed N=45, 2 common + 22 rare | 9 | 7.2 / 16.8 / 33.5 | 60 | 50–99 (67%) |
 
 The distributions are narrow and right-skewed. Once a hand is big enough to be guaranteed a 2×2, it almost always holds dozens. A hand with exactly one 2×2 is rare from 7 cards on (≤ 2%). Heavy-tailed decks have a thin extra tail of near-empty hands (about 0.5% with exactly 1 at 7 cards), made of the cards that carry rare edges.
+
+## Variant: a face-up special card that must be used
+
+Rules: one card is turned face up as the special. The table holds k other cards. A valid 2×2 is the special plus 3 table cards. For each possible special s, the **guaranteed table size** is 1 + the largest table with no 2×2 through s. That's an independent set in the "link" of s (the triples that complete s), computed exactly. The deck's guarantee is the worst special. Code: `src/special.rs` (`special`, `special2`, `special3`). Results: `results/special_card*.txt`.
+
+### Guaranteed table size (worst special)
+
+| N | C/axis | plain G | special, random deck: median / worst | special, no-repeat deck: median / worst | no-repeat plain G |
+|---|---|---|---|---|---|
+| 30 | 3 | 7 | 8 / 14 | 9 / **10** | 6 |
+| 30 | 4 | 9 | 12 / 19 | 10 / 13 | 8 |
+| 30 | 5 | 10 | 13 / 21 | 11 / **12** | 9 |
+| 45 | 3 | 8 | 12 / 22 | 13 / 17 | 6 |
+| 45 | 4 | 10 | 15 / 27 | 14 / 17 | 8 |
+| 45 | 5 | 12 | 19 / 33 | 16 / 18 | 10 |
+| 60 | 3 | 10 | 27 / 29 | 17 / 21 | 6 |
+| 60 | 4 | 10 | 18 / 37 | 18 / 23 | 9 |
+| 60 | 5 | 11 | 24 / 40 | 20 / 21 | 10 |
+
+- **The special card's guarantee grows with deck size**, to roughly N/3 for good decks. Without a special it stays flat at about 2C+1. The special fixes one card, and the adversary can build a table from a constant fraction of the deck that doesn't fit it. Under 12 is only reachable at N ≈ 30.
+- **Specials with the same colour on opposite edges (L=R or T=B) are the bad ones.** They offer one colour on that axis instead of two. In random decks they make up the whole upper tail: e.g. N=45 C=5 gives 17–20 for specials without a repeat and 29–33 with one. Rearranging the same colour counts so no card has a repeat ("no-repeat") roughly halves the worst case. It also lowers the plain G by 1–2.
+- Exception: with only C=2 per axis, no-repeat forces all cards into 2 types (up to rotation), and a parity constraint blocks many tables (worst 21–35). Use C ≥ 3.
+
+### Number of 2×2s using the special (no-repeat decks, `results/special_card_norepeat.txt`)
+
+Mean count and P(at least one), with a random special and a random table:
+
+| N, C/axis | k=4 | k=5 | k=6 | k=8 | k=10 |
+|---|---|---|---|---|---|
+| 30, 3 | 3.2 (99%) | 7.9 (100%) | 15.8 | 44 | 95 |
+| 30, 5 | 0.8 (57%) | 2.0 (86%) | 4.0 (97%) | 11.2 (100%) | 24 |
+| 45, 4 | 1.7 (87%) | 4.2 (99%) | 8.5 (100%) | 23.7 | 51 |
+| 45, 5 | 0.8 (59%) | 2.1 (88%) | 4.1 (98%) | 11.5 (100%) | 25 |
+| 60, 5 | 0.9 (60%) | 2.1 (88%) | 4.2 (98%) | 11.9 (100%) | 25 |
+
+The typical counts hardly depend on N, only on C and k. With 5 colours per axis and a 5–6 card table, the special usually has 1–6 completions, which is a good range for a search puzzle. The guarantee, by contrast, sits far out in the tail (16–21 cards at N=45–60).

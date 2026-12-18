@@ -1,0 +1,27 @@
+Per-special guaranteed table size, grouped by whether the special repeats a colour on opposite edges.
+'fixed' = same colour counts, rearranged so no card has L=R or T=B.
+
+N=30 C=2 random   G(no special)=8  | special: median 10 worst 10 | no repeats:   6 cards:  5-5  | one:  14 cards:  9-10 | both:  10 cards: 10-10
+N=30 C=2 fixed    G(no special)=5  | special: median 11 worst 21 | no repeats:  30 cards: 11-21 | one:         -       | both:         -      
+N=30 C=3 random   G(no special)=7  | special: median  8 worst 14 | no repeats:  18 cards:  5-8  | one:   9 cards: 12-14 | both:   3 cards: 14-14
+N=30 C=3 fixed    G(no special)=6  | special: median  9 worst 10 | no repeats:  30 cards:  7-10 | one:         -       | both:         -      
+N=30 C=4 random   G(no special)=9  | special: median 12 worst 19 | no repeats:  17 cards:  8-12 | one:  11 cards: 17-19 | both:   2 cards: 19-19
+N=30 C=4 fixed    G(no special)=8  | special: median 10 worst 13 | no repeats:  30 cards:  7-13 | one:         -       | both:         -      
+N=30 C=5 random   G(no special)=10 | special: median 13 worst 21 | no repeats:  24 cards: 11-13 | one:   5 cards: 20-21 | both:   1 cards: 21-21
+N=30 C=5 fixed    G(no special)=9  | special: median 11 worst 12 | no repeats:  30 cards: 10-12 | one:         -       | both:         -      
+N=45 C=2 random   G(no special)=8  | special: median 11 worst 12 | no repeats:  17 cards:  9-10 | one:  14 cards: 11-12 | both:  14 cards: 12-12
+N=45 C=2 fixed    G(no special)=5  | special: median 22 worst 25 | no repeats:  45 cards: 22-25 | one:         -       | both:         -      
+N=45 C=3 random   G(no special)=8  | special: median 12 worst 22 | no repeats:  25 cards:  6-12 | one:  17 cards: 19-22 | both:   3 cards: 22-22
+N=45 C=3 fixed    G(no special)=6  | special: median 13 worst 17 | no repeats:  45 cards:  9-17 | one:         -       | both:         -      
+N=45 C=4 random   G(no special)=10 | special: median 15 worst 27 | no repeats:  27 cards: 11-15 | one:  16 cards: 25-27 | both:   2 cards: 27-27
+N=45 C=4 fixed    G(no special)=8  | special: median 14 worst 17 | no repeats:  45 cards:  9-17 | one:         -       | both:         -      
+N=45 C=5 random   G(no special)=12 | special: median 19 worst 33 | no repeats:  30 cards: 17-20 | one:  10 cards: 29-33 | both:   5 cards: 30-31
+N=45 C=5 fixed    G(no special)=10 | special: median 16 worst 18 | no repeats:  45 cards: 14-18 | one:         -       | both:         -      
+N=60 C=2 random   G(no special)=7  | special: median 16 worst 16 | no repeats:  14 cards:  8-8  | one:  36 cards: 14-16 | both:  10 cards: 16-16
+N=60 C=2 fixed    G(no special)=5  | special: median 27 worst 35 | no repeats:  60 cards: 27-35 | one:         -       | both:         -      
+N=60 C=3 random   G(no special)=10 | special: median 27 worst 29 | no repeats:  27 cards:  9-12 | one:  24 cards: 27-29 | both:   9 cards: 27-29
+N=60 C=3 fixed    G(no special)=6  | special: median 17 worst 21 | no repeats:  60 cards: 12-21 | one:         -       | both:         -      
+N=60 C=4 random   G(no special)=10 | special: median 18 worst 37 | no repeats:  39 cards: 14-18 | one:  15 cards: 34-37 | both:   6 cards: 34-37
+N=60 C=4 fixed    G(no special)=9  | special: median 18 worst 23 | no repeats:  60 cards: 14-23 | one:         -       | both:         -      
+N=60 C=5 random   G(no special)=11 | special: median 24 worst 40 | no repeats:  36 cards: 22-24 | one:  23 cards: 39-40 | both:   1 cards: 40-40
+N=60 C=5 fixed    G(no special)=10 | special: median 20 worst 21 | no repeats:  60 cards: 18-21 | one:         -       | both:         -      
