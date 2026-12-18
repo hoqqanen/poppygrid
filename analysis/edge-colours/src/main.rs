@@ -27,6 +27,7 @@ fn main() {
         "heavy" => heavy(),
         "opt" => opt(),
         "rule" => rule(),
+        "draws" => draws(),
         _ => eprintln!("unknown"),
     }
 }
@@ -253,4 +254,68 @@ fn rule() {
             gs[0][0] as f64 / r, worst[0], gs[0][1] as f64 / r, gs[0][2] as f64 / r, gs[1][0] as f64 / r, worst[1], gs[1][1] as f64 / r, gs[1][2] as f64 / r)
     }).collect();
     for o in out { println!("{o}"); }
+}
+
+/// Number of distinct 2x2 card-sets inside a hand (each set is seen once from each of its 4 triples).
+fn sets_in(hg: &Hg, hand: &[usize], mask: u64) -> usize {
+    let mut c = 0;
+    for i in 0..hand.len() { for j in i + 1..hand.len() { for k in j + 1..hand.len() {
+        c += (hg.tr(hand[i], hand[j], hand[k]) & mask).count_ones() as usize; } } }
+    c / 4
+}
+
+/// For decks whose guarantee is 9-10: distribution of the number of 2x2 sets in a random hand.
+fn draws() {
+    let ru = Rules { rot: 2, chiral: false };
+    let mut decks: Vec<(String, Deck)> = vec![];
+    for (n, c) in [(30usize, 4usize), (30, 5), (45, 4), (45, 5), (60, 4)] {
+        let mut rng = Rng::new(42 + n as u64 * 10 + c as u64);
+        decks.push((format!("uniform N={n} C={c}/axis"), random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), &mut rng)));
+    }
+    for (n, f) in [(30usize, 2usize), (30, 3), (45, 2)] {
+        let p = heavy_profile(2, 0.25, f, 2 * n);
+        let mut rng = Rng::new(7 + n as u64 + f as u64);
+        decks.push((format!("rule N={n} K=2 f={f} rho=.25 ({} rare cols)", 2 * (p.len() - 2)), rule_deck(n, &p, &p, 2, &mut rng)));
+    }
+    let p = heavy_profile(2, 0.25, 2, 90);
+    let mut out: Vec<String> = decks.par_iter().map(|(name, d)| report_draws(name, d, ru)).collect();
+    let (od, _) = optimize(45, ru, &p, &p, 2500, 11);
+    out.push(report_draws(&format!("optimized N=45 K=2 f=2 rho=.25 ({} rare cols)", 2 * (p.len() - 2)), &od, ru));
+    for o in out { println!("{o}\n"); }
+}
+
+const BINS: [(usize, usize); 13] = [(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 6), (7, 9), (10, 14), (15, 19), (20, 29), (30, 49), (50, 99), (100, usize::MAX)];
+fn bin_label(b: (usize, usize)) -> String { if b.0 == b.1 { format!("{}", b.0) } else if b.1 == usize::MAX { format!("{}+", b.0) } else { format!("{}-{}", b.0, b.1) } }
+
+fn report_draws(name: &str, d: &Deck, ru: Rules) -> String {
+    let hg = build(d, ru);
+    let n = hg.n;
+    let mut rng = Rng::new(3);
+    let (a, _) = free_heur(&hg, 20000, &mut rng);
+    let (alpha, exact) = free_exact(&hg, a, Duration::from_secs(60));
+    let g = alpha + 1;
+    let mut s = format!("=== {name}  G={g}{}  (2x2 sets in whole deck: {})\n", if exact { "" } else { "?" }, hg.edges);
+    s += &format!("   k   mean median |{}\n", BINS.iter().map(|&b| format!("{:>6}", bin_label(b))).collect::<String>());
+    let mut perm: Vec<usize> = (0..n).collect();
+    let mut gh = vec![];
+    for k in 6..=g.max(10) {
+        let trials = 20000;
+        let mut v = Vec::with_capacity(trials);
+        for _ in 0..trials {
+            rng.shuffle(&mut perm);
+            let hand = &perm[..k];
+            let mask = hand.iter().fold(0u64, |m, &x| m | 1 << x);
+            v.push(sets_in(&hg, hand, mask));
+        }
+        v.sort();
+        let mean = v.iter().sum::<usize>() as f64 / trials as f64;
+        let h: Vec<f64> = BINS.iter().map(|&(lo, hi)| v.iter().filter(|&&x| x >= lo && x <= hi).count() as f64 / trials as f64 * 100.0).collect();
+        s += &format!("  {:>2} {:>6.1} {:>6} |{}{}\n", k, mean, v[trials / 2],
+            h.iter().map(|p| if *p == 0.0 { format!("{:>6}", ".") } else if *p < 0.1 { format!("{:>6}", "<.1") } else { format!("{:>6.1}", p) }).collect::<String>(),
+            if k == g { "  <- G" } else { "" });
+        if k == g { gh = h; }
+    }
+    s += &format!("  histogram at k=G={g} (% of hands):\n");
+    for (b, p) in BINS.iter().zip(&gh) { if *p > 0.0 { s += &format!("  {:>7} {:>5.1}% {}\n", bin_label(*b), p, "#".repeat((p / 1.0).round() as usize)); } }
+    s
 }

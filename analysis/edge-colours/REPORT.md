@@ -116,3 +116,17 @@ The rule gets most of the optimizer's gain at N=30, and part of it at larger N. 
 - Matching is exact equality of classes. Fuzzy barcode matching (near-misses that count) acts like fewer classes and helps.
 - G is exact except where marked `?` in `results/`. There the true value could be higher, if search missed a larger 2×2-free set, but not lower.
 - For random and optimized decks, results come from 4–6 decks or one annealing run per setting, so individual G values vary by ±1–2.
+
+## How many 2×2s are in a hand? (`results/draws_good_decks.txt`, `cargo run --release -- draws`)
+
+Distinct 4-card sets that form a 2×2 in a random hand, for single decks with G = 9–11 (20k deals per hand size). A set that can be laid out several ways counts once.
+
+| deck | G | mean at 6 / 7 / 8 cards | mean at G cards | middle 80% at G |
+|---|---|---|---|---|
+| uniform N=30, 4/axis | 9 | 4.9 / 11.4 / 22.8 | 41 | 20–50 |
+| uniform N=30, 5/axis | 10 | 2.8 / 6.6 / 13.2 | 40 | 30–49 |
+| uniform N=45, 4/axis | 10 | 5.7 / 13.3 / 26.6 | 80 | 50–99 |
+| uniform N=60, 4/axis | 10 | 5.3 / 12.5 / 25.0 | 75 | 30–99 |
+| designed N=45, 2 common + 22 rare | 9 | 7.2 / 16.8 / 33.5 | 60 | 30–99 |
+
+The distributions are narrow and right-skewed. Once a hand is big enough to be guaranteed a 2×2, it almost always holds dozens. A hand with exactly one 2×2 is rare from 7 cards on (≤ 2%). Heavy-tailed decks have a thin extra tail of near-empty hands (about 0.5% with exactly 1 at 7 cards), made of the cards that carry rare edges.
