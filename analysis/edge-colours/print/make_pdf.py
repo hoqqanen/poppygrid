@@ -15,9 +15,10 @@ PT = 72.0
 PAGE_W, PAGE_H = 8.5 * PT, 11 * PT
 CARD_W, CARD_H = 1.95 * PT, 3.2 * PT
 COLS, ROWS = 4, 3
-# Okabe-Ito colours, which stay distinguishable for the common forms of colour blindness
-COLOURS = [(230, 159, 0), (86, 180, 233), (0, 158, 115), (240, 228, 66), (0, 114, 178), (204, 121, 167)]
-NAMES = ["orange", "sky blue", "green", "yellow", "blue", "pink"]
+# Okabe-Ito colours (stay distinguishable for the common forms of colour blindness)
+# Dark blue was swapped for black: it printed too close to sky blue.
+COLOURS = [(230, 159, 0), (86, 180, 233), (0, 158, 115), (240, 228, 66), (30, 30, 30), (204, 121, 167)]
+NAMES = ["orange", "sky blue", "green", "yellow", "black", "pink"]
 INSET = 2.5      # pt of white inside each card edge, so a slightly-off cut never shows the neighbour's colour
 DIVIDER = 1.2    # pt width of the white X between the four triangles (0 for none)
 

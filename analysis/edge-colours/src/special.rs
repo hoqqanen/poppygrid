@@ -217,3 +217,31 @@ pub fn run3() {
         println!("{}", report(&format!("no-repeat N={n} C={c}/axis"), &d, ru));
     } }
 }
+
+/// Number of equal-colour pairs among a card's 4 edges (0 = all four colours different).
+fn clashes(x: &Card) -> usize {
+    let mut c = 0;
+    for i in 0..4 { for j in i + 1..4 { if x[i] == x[j] { c += 1; } } }
+    c
+}
+
+/// Repair a deck so every card shows 4 different colours (no colour next to or opposite itself),
+/// by swapping edges within the same axis. Colour counts per axis are unchanged.
+/// Assumes both axes use the same colour ids (pass vertical labels already mapped to 0..C).
+pub fn all_distinct(mut d: Deck, rng: &mut Rng) -> Option<Deck> {
+    let n = d.len();
+    for _ in 0..500000 {
+        let bad: Vec<usize> = (0..n).filter(|&c| clashes(&d[c]) > 0).collect();
+        if bad.is_empty() { return Some(d); }
+        let c = bad[rng.below(bad.len())];
+        let e = rng.below(4);
+        let c2 = rng.below(n);
+        let e2 = (e % 2) + 2 * rng.below(2); // same axis
+        if c2 == c { continue; }
+        let before = clashes(&d[c]) + clashes(&d[c2]);
+        let t = d[c][e]; d[c][e] = d[c2][e2]; d[c2][e2] = t;
+        let after = clashes(&d[c]) + clashes(&d[c2]);
+        if after > before || (after == before && rng.below(2) == 0) { let t = d[c][e]; d[c][e] = d[c2][e2]; d[c2][e2] = t; }
+    }
+    None
+}

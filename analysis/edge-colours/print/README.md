@@ -1,11 +1,11 @@
 # Printable deck: 36 cards, 6 colours
 
-- `deck36_c6.csv`: the deck (edges top, right, bottom, left; colours 0–5). Chosen from 400 candidate decks by `cargo run --release -- pickdeck 36 6 10`.
+- `deck36_c6.csv`: the deck (edges top, right, bottom, left; colours 0–5). Chosen from 6000 candidate decks by `cargo run --release -- pickdeck 36 6 10 distinct 6000`.
   - Every colour appears 12 times on left/right edges and 12 times on top/bottom edges.
-  - No card has the same colour on opposite edges, and no two cards are identical (even turned 180°).
+  - Every card shows 4 different colours: no colour sits next to or opposite itself. No two cards are identical, even turned 180°.
 - `make_pdf.py deck36_c6.csv edge_deck_36cards_6colours.pdf`: makes 3 US Letter sheets of 12 cards each (1.95″ × 3.2″). No dependencies. The PDF isn't committed; regenerate it with this command.
 
-Colours (Okabe–Ito palette, readable with the common forms of colour blindness): 0 orange, 1 sky blue, 2 green, 3 yellow, 4 blue, 5 pink.
+Colours (Okabe–Ito palette, readable with the common forms of colour blindness): 0 orange, 1 sky blue, 2 green, 3 yellow, 4 black, 5 pink. Black replaced the palette's dark blue, which printed too close to sky blue.
 
 ## Printing and cutting
 Print at 100% (no "fit to page"). Stack the 3 sheets and cut together:
@@ -20,7 +20,9 @@ That's 9 cuts for the whole deck. Each card has a 0.035″ white band inside its
 
 | table | bad games | turns per game |
 |---|---|---|
-| 8 | 6.0% | 6.8 |
-| 9 | 1.1% | 7.0 |
-| **10** | **0.15%** | 7.0 |
-| 11 | 0.02% | 7.0 |
+| 8 | 13% | 6.5 |
+| 9 | 3.5% | 6.9 |
+| **10** | **0.7%** | 7.0 |
+| 11 | 0.13% | 7.0 |
+
+The 4-different-colours rule costs some matches: many 2×2s need a card corner with the same colour on both of its edges. With opposite edges merely required to differ, the best deck had 0.15% bad games at table 10.

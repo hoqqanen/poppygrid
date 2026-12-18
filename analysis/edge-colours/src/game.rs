@@ -176,10 +176,21 @@ pub fn pick_deck() {
     let n: usize = std::env::args().nth(2).unwrap_or("36".into()).parse().unwrap();
     let c: usize = std::env::args().nth(3).unwrap_or("6".into()).parse().unwrap();
     let k: usize = std::env::args().nth(4).unwrap_or("10".into()).parse().unwrap();
+    let distinct = std::env::args().nth(5).as_deref() == Some("distinct");
     let ru = Rules { rot: 2, chiral: false };
-    let cands: Vec<(f64, u64)> = (0..400u64).into_par_iter().map(|s| {
+    // 'distinct': every card shows 4 different colours. Both axes share colour ids 0..C here,
+    // which is fine for matching because top/bottom edges never meet left/right edges.
+    let make_deck = |n: usize, c: usize, rng: &mut Rng| -> Option<Deck> {
+        let d = random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), rng);
+        if distinct {
+            let d: Deck = d.iter().map(|x| x.map(|e| if e >= 2000 { e - 2000 } else { e })).collect();
+            crate::special::all_distinct(d, rng)
+        } else { Some(no_repeats(d, rng)) }
+    };
+    let ncand: u64 = std::env::args().nth(6).map(|x| x.parse().unwrap()).unwrap_or(400);
+    let cands: Vec<(f64, u64)> = (0..ncand).into_par_iter().map(|s| {
         let mut rng = Rng::new(31337 + s);
-        let d = no_repeats(random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), &mut rng), &mut rng);
+        let d = match make_deck(n, c, &mut rng) { Some(d) => d, None => return (1.0, s) };
         let canon: std::collections::HashSet<Card> = d.iter().map(|x| (*x).min([x[2], x[3], x[0], x[1]])).collect();
         if canon.len() < n { return (1.0, s); } // identical cards (up to a 180 degree turn)
         let hg = build(&d, ru);
@@ -189,13 +200,13 @@ pub fn pick_deck() {
     // re-evaluate the top 10 with many more games, to avoid picking a lucky estimate
     let fin: Vec<(f64, u64)> = sorted[..10].par_iter().map(|&(_, s)| {
         let mut rng = Rng::new(31337 + s);
-        let d = no_repeats(random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), &mut rng), &mut rng);
+        let d = make_deck(n, c, &mut rng).unwrap();
         (p_stall(&build(&d, ru), k, 200000, 99 + s).0, s)
     }).collect();
     let best = fin.iter().cloned().fold((1.0, 0), |a, b| if b.0 < a.0 { b } else { a });
     let med = { let mut v: Vec<f64> = cands.iter().map(|x| x.0).collect(); v.sort_by(|a, b| a.partial_cmp(b).unwrap()); v[v.len() / 2] };
     let mut rng = Rng::new(31337 + best.1);
-    let d = no_repeats(random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), &mut rng), &mut rng);
+    let d = make_deck(n, c, &mut rng).unwrap();
     let hg = build(&d, ru);
     eprintln!("candidates: median deck {:.2}% bad games at k={k}; chosen deck {:.2}% (200k games)", med * 100.0, best.0 * 100.0);
     for kk in [8usize, 9, 10, 11, 12] { let (p, t) = p_stall(&hg, kk, 100000, 5); eprintln!("  chosen deck, table {kk}: {:.2}% bad games, {:.1} turns/game", p * 100.0, t); }
