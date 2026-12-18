@@ -1,11 +1,15 @@
-# Printable deck: 36 cards, 6 colours
+# Printable deck: 36 cards, 6 matching colours per edge type, 8 printed colours
 
-- `deck36_c6.csv`: the deck (edges top, right, bottom, left; colours 0–5). Chosen from 6000 candidate decks by `cargo run --release -- pickdeck 36 6 10 distinct 6000`.
-  - Every colour appears 12 times on left/right edges and 12 times on top/bottom edges.
-  - Every card shows 4 different colours: no colour sits next to or opposite itself. No two cards are identical, even turned 180°.
-- `make_pdf.py deck36_c6.csv edge_deck_36cards_6colours.pdf`: makes 3 US Letter sheets of 12 cards each (1.95″ × 3.2″). No dependencies. The PDF isn't committed; regenerate it with this command.
+- `deck36.csv`: the deck (edge colours top, right, bottom, left, as printed-colour ids 0–7). Chosen from 6000 candidates by `cargo run --release -- pickdeck 36 6 10 distinct 6000 2`.
+  - Each kind of edge has 6 colours. Every colour appears 12 times on its kind of edge.
+  - Every card shows 4 different colours, and no two cards are identical, even turned 180°.
+- `make_pdf.py deck36.csv edge_deck_36cards.pdf`: makes 3 US Letter sheets of 12 cards each (1.95″ × 3.2″). No dependencies. The PDF isn't committed; regenerate it with this command.
 
-Colours (Okabe–Ito palette, readable with the common forms of colour blindness): 0 orange, 1 sky blue, 2 green, 3 yellow, 4 black, 5 pink. Black replaced the palette's dark blue, which printed too close to sky blue.
+Colours (from the Okabe–Ito palette, which stays readable with the common forms of colour blindness):
+- Long edges (left/right): 0 orange, 1 black, 2 sky blue, 3 green, 4 yellow, 5 pink.
+- Short edges (top/bottom): 2 sky blue, 3 green, 4 yellow, 5 pink, 6 vermillion, 7 grey.
+
+Long and short edges never touch, so a colour only has to be told apart from colours on the same kind of edge. The look-alike pairs (orange/vermillion, black/grey) are split across the two kinds. The two extra colours just make "4 different colours per card" cheap; they don't change which cards match. Dark blue isn't used because it printed too close to sky blue.
 
 ## Printing and cutting
 Print at 100% (no "fit to page"). Stack the 3 sheets and cut together:
@@ -20,9 +24,9 @@ That's 9 cuts for the whole deck. Each card has a 0.035″ white band inside its
 
 | table | bad games | turns per game |
 |---|---|---|
-| 8 | 13% | 6.5 |
-| 9 | 3.5% | 6.9 |
-| **10** | **0.7%** | 7.0 |
-| 11 | 0.13% | 7.0 |
+| 8 | 9.2% | 6.6 |
+| 9 | 2.0% | 6.9 |
+| **10** | **0.33%** | 7.0 |
+| 11 | 0.06% | 7.0 |
 
-The 4-different-colours rule costs some matches: many 2×2s need a card corner with the same colour on both of its edges. With opposite edges merely required to differ, the best deck had 0.15% bad games at table 10.
+Requiring 4 different colours per card costs some matches, because many 2×2s need a card corner with the same matching colour on both of its edges. Best decks at a table of 10, by printed colours: 6 → 0.7%, 7 → 0.48%, 8 → 0.33%, fully separate palettes (12) → 0.12%.

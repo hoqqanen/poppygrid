@@ -9,3 +9,4 @@ data/
 *.jpeg
 .DS_Store
 *.pdf
+data-*/

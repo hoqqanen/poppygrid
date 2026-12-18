@@ -16,9 +16,14 @@ PAGE_W, PAGE_H = 8.5 * PT, 11 * PT
 CARD_W, CARD_H = 1.95 * PT, 3.2 * PT
 COLS, ROWS = 4, 3
 # Okabe-Ito colours (stay distinguishable for the common forms of colour blindness)
-# Dark blue was swapped for black: it printed too close to sky blue.
-COLOURS = [(230, 159, 0), (86, 180, 233), (0, 158, 115), (240, 228, 66), (30, 30, 30), (204, 121, 167)]
-NAMES = ["orange", "sky blue", "green", "yellow", "black", "pink"]
+# Long edges (left/right) use colours 0-5 and short edges (top/bottom) use 2-7; the two kinds of edge
+# never touch, so a colour only has to be told apart from colours on the same kind of edge.
+# Look-alike pairs are split across the axes: orange/vermillion and black/grey.
+# (Dark blue isn't used: it printed too close to sky blue.)
+COLOURS = [(230, 159, 0), (30, 30, 30),                                       # long edges only
+           (86, 180, 233), (0, 158, 115), (240, 228, 66), (204, 121, 167),    # both
+           (213, 94, 0), (150, 150, 150)]                                     # short edges only
+NAMES = ["orange", "black", "sky blue", "green", "yellow", "pink", "vermillion", "grey"]
 INSET = 2.5      # pt of white inside each card edge, so a slightly-off cut never shows the neighbour's colour
 DIVIDER = 1.2    # pt width of the white X between the four triangles (0 for none)
 

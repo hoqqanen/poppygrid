@@ -177,13 +177,17 @@ pub fn pick_deck() {
     let c: usize = std::env::args().nth(3).unwrap_or("6".into()).parse().unwrap();
     let k: usize = std::env::args().nth(4).unwrap_or("10".into()).parse().unwrap();
     let distinct = std::env::args().nth(5).as_deref() == Some("distinct");
+    let extra: u16 = std::env::args().nth(7).map(|x| x.parse().unwrap()).unwrap_or(0);
     let ru = Rules { rot: 2, chiral: false };
     // 'distinct': every card shows 4 different colours. Both axes share colour ids 0..C here,
     // which is fine for matching because top/bottom edges never meet left/right edges.
     let make_deck = |n: usize, c: usize, rng: &mut Rng| -> Option<Deck> {
         let d = random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), rng);
         if distinct {
-            let d: Deck = d.iter().map(|x| x.map(|e| if e >= 2000 { e - 2000 } else { e })).collect();
+            // Long edges (left/right) print colours 0..C-1; short edges (top/bottom) print colours
+            // extra..extra+C-1. Matching is unchanged, since each axis only meets itself; the extra
+            // colours only reduce how often a card's long and short edges share a printed colour.
+            let d: Deck = d.iter().map(|x| x.map(|e| if e >= 2000 { e - 2000 + extra } else { e })).collect();
             crate::special::all_distinct(d, rng)
         } else { Some(no_repeats(d, rng)) }
     };
