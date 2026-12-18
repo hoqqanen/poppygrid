@@ -36,6 +36,7 @@ fn main() {
         "game" => game::run(),
         "game2" => game::run2(),
         "game3" => game::run3(),
+        "pickdeck" => game::pick_deck(),
         _ => eprintln!("unknown"),
     }
 }

@@ -170,3 +170,39 @@ pub fn run3() {
     }).collect();
     for r in rows { println!("{r}"); }
 }
+
+/// Pick the printed deck: many no-repeat candidates, keep the one with the fewest bad games.
+pub fn pick_deck() {
+    let n: usize = std::env::args().nth(2).unwrap_or("36".into()).parse().unwrap();
+    let c: usize = std::env::args().nth(3).unwrap_or("6".into()).parse().unwrap();
+    let k: usize = std::env::args().nth(4).unwrap_or("10".into()).parse().unwrap();
+    let ru = Rules { rot: 2, chiral: false };
+    let cands: Vec<(f64, u64)> = (0..400u64).into_par_iter().map(|s| {
+        let mut rng = Rng::new(31337 + s);
+        let d = no_repeats(random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), &mut rng), &mut rng);
+        let canon: std::collections::HashSet<Card> = d.iter().map(|x| (*x).min([x[2], x[3], x[0], x[1]])).collect();
+        if canon.len() < n { return (1.0, s); } // identical cards (up to a 180 degree turn)
+        let hg = build(&d, ru);
+        (p_stall(&hg, k, 20000, s).0, s)
+    }).collect();
+    let mut sorted = cands.clone(); sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    // re-evaluate the top 10 with many more games, to avoid picking a lucky estimate
+    let fin: Vec<(f64, u64)> = sorted[..10].par_iter().map(|&(_, s)| {
+        let mut rng = Rng::new(31337 + s);
+        let d = no_repeats(random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), &mut rng), &mut rng);
+        (p_stall(&build(&d, ru), k, 200000, 99 + s).0, s)
+    }).collect();
+    let best = fin.iter().cloned().fold((1.0, 0), |a, b| if b.0 < a.0 { b } else { a });
+    let med = { let mut v: Vec<f64> = cands.iter().map(|x| x.0).collect(); v.sort_by(|a, b| a.partial_cmp(b).unwrap()); v[v.len() / 2] };
+    let mut rng = Rng::new(31337 + best.1);
+    let d = no_repeats(random_deck(n, ru, &uniform_profile(c, 2 * n), &uniform_profile(c, 2 * n), &mut rng), &mut rng);
+    let hg = build(&d, ru);
+    eprintln!("candidates: median deck {:.2}% bad games at k={k}; chosen deck {:.2}% (200k games)", med * 100.0, best.0 * 100.0);
+    for kk in [8usize, 9, 10, 11, 12] { let (p, t) = p_stall(&hg, kk, 100000, 5); eprintln!("  chosen deck, table {kk}: {:.2}% bad games, {:.1} turns/game", p * 100.0, t); }
+    // relabel colours 0..c-1 per axis (vertical labels start at 2000)
+    println!("id,top,right,bottom,left");
+    for (i, card) in d.iter().enumerate() {
+        let f = |x: u16| if x >= 2000 { x - 2000 } else { x };
+        println!("{},{},{},{},{}", i + 1, f(card[0]), f(card[1]), f(card[2]), f(card[3]));
+    }
+}
