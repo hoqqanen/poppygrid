@@ -1,0 +1,18 @@
+uniform C=4            cols/axis=4   random: guar= 9  k50= 5 k90= 6 | optimized: guar= 9 k50= 5 k90= 6 sets= 62857 P8=1.00 P10=1.00
+      random  rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+      opt     rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+uniform C=5            cols/axis=5   random: guar=10  k50= 5 k90= 6 | optimized: guar=10 k50= 5 k90= 6 sets= 29857 P8=1.00 P10=1.00
+      random  rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+      opt     rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+uniform C=6            cols/axis=6   random: guar=12  k50= 6 k90= 7 | optimized: guar=11 k50= 6 k90= 7 sets= 15664 P8=1.00 P10=1.00
+      random  rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+      opt     rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+uniform C=8            cols/axis=8   random: guar=15  k50= 7 k90= 9 | optimized: guar=15 k50= 7 k90= 9 sets=  4911 P8=0.85 P10=1.00
+      random  rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+      opt     rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+uniform C=10           cols/axis=10  random: guar=19  k50= 8 k90=11 | optimized: guar=18 k50= 8 k90=11 sets=  1845 P8=0.53 P10=0.88
+      random  rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+      opt     rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+uniform C=12           cols/axis=12  random: guar=22  k50=10 k90=13 | optimized: guar=21 k50=10 k90=12 sets=   886 P8=0.32 P10=0.66
+      random  rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]
+      opt     rare-edges/card [45, 0, 0, 0, 0]  (2-rare: 0 adjacent, 0 opposite)  common-corners/card [0, 0, 0, 0, 45]

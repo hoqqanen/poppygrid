@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>poppygrid</title>
+<style>
+  :root { --bg:#f4f2ee; --fg:#1d1c1a; --mute:#7a766f; --line:#dcd8d0; --acc:#c0392b; --ok:#2e7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/1.4 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  header { display:flex; gap:16px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:5; }
+  header h1 { font-size:15px; margin:0 12px 0 0; letter-spacing:.02em; }
+  header button.tab { border:0; background:none; padding:6px 10px; border-radius:6px; cursor:pointer; font:inherit; color:var(--mute); }
+  header button.tab.on { background:var(--fg); color:#fff; }
+  header .opts { margin-left:auto; display:flex; gap:14px; align-items:center; color:var(--mute); }
+  header label { display:flex; gap:5px; align-items:center; cursor:pointer; }
+  main { display:flex; min-height:calc(100vh - 49px); }
+  nav { width:270px; flex:none; border-right:1px solid var(--line); padding:10px 0; background:#fbfaf8; overflow:auto; max-height:calc(100vh - 49px); position:sticky; top:49px; }
+  nav h3 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--mute); margin:14px 16px 4px; }
+  nav a { display:flex; justify-content:space-between; padding:5px 16px; color:inherit; text-decoration:none; cursor:pointer; }
+  nav a:hover { background:#efece6; }
+  nav a.on { background:var(--fg); color:#fff; }
+  nav a small { color:var(--mute); }
+  nav a.on small { color:#bbb; }
+  #content { flex:1; padding:16px; overflow:auto; }
+  .grid { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
+  .res { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px; cursor:pointer; }
+  .res:hover { border-color:#999; }
+  .res canvas { display:block; }
+  .meta { display:flex; justify-content:space-between; gap:10px; margin-top:6px; color:var(--mute); font-variant-numeric:tabular-nums; }
+  .meta b { color:var(--fg); font-weight:600; }
+  .ids { color:var(--mute); font-size:11px; margin-top:2px; max-width:420px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px; width:212px; }
+  .card .pair { display:flex; gap:4px; }
+  .card img { width:98px; display:block; border:1px solid var(--line); }
+  .card .meta { font-size:11px; }
+  .photo img { max-width:100%; border-radius:6px; border:1px solid var(--line); }
+  .photo { margin-bottom:22px; }
+  #modal { position:fixed; inset:0; background:rgba(20,18,15,.82); display:none; align-items:center; justify-content:center; z-index:10; flex-direction:column; gap:10px; color:#eee; }
+  #modal.on { display:flex; }
+  #modal canvas { max-width:94vw; max-height:84vh; background:#fff; }
+  #modal .info { font-variant-numeric:tabular-nums; text-align:center; max-width:90vw; }
+  .seamtbl { font-size:12px; color:#ccc; }
+.floor { display:grid; gap:6px; align-items:center; justify-items:center; width:max-content; }
+  .floor .hd { color:var(--mute); font-weight:600; font-size:12px; }
+  .floor .cell { position:relative; background:#fff; border:1px solid var(--line); border-radius:4px; padding:3px; cursor:default; }
+  .floor .cell canvas { display:block; }
+  .floor .cell .lbl { position:absolute; left:5px; top:4px; background:rgba(255,255,255,.85); padding:0 4px; border-radius:3px; font-weight:600; font-size:11px; }
+  .floor .cell.missing { border:1.5px dashed var(--acc); color:var(--acc); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; text-align:center; background:transparent; }
+  .floor .cell.empty { border:1px dashed var(--line); background:transparent; }
+  .floor .cell.hl { outline:3px solid var(--acc); }
+  .res .row { display:flex; gap:8px; align-items:flex-start; }
+  .mini { display:block; }
+  #modal .maps { display:flex; gap:18px; align-items:flex-start; }
+  h2 { font-size:16px; margin:0 0 4px; }
+  .sub { color:var(--mute); margin:0 0 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>poppygrid</h1>
+  <button class="tab on" data-tab="matches">Matches</button>
+  <button class="tab" data-tab="cards">Grid</button>
+  <button class="tab" data-tab="photos">Photos</button>
+  <div class="opts">
+    <label><input type="checkbox" id="optPhoto"> photo</label>
+    <label><input type="checkbox" id="optSeams" checked> seam lines</label>
+    <label><input type="checkbox" id="optGap"> gaps</label>
+    <label>size <input type="range" id="optSize" min="60" max="260" value="120"></label>
+  </div>
+</header>
+<main>
+  <nav id="nav"></nav>
+  <div id="content"></div>
+</main>
+<div id="modal"><div class="maps"><canvas id="big"></canvas><div id="bigMap"></div></div><div class="info" id="bigInfo"></div></div>
+<script>
+const D = '/data/';
+let cards, matches, tab = 'matches', groupKey = null;
+const imgCache = new Map();
+function img(src) {
+  if (!imgCache.has(src)) {
+    const p = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = D + src; });
+    imgCache.set(src, p);
+  }
+  return imgCache.get(src);
+}
+const $ = (id) => document.getElementById(id);
+const gridOf = (i) => cards.cards[i].grid;
+const lab = (i) => gridOf(i)?.label ?? cards.cards[i].id;
+
+// Draw an image region rotated by `rot` quarter turns (clockwise), centred in (cx, cy).
+function drawRot(ctx, im, sx, sy, sw, sh, cx, cy, w, h, rot) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 2);
+  ctx.drawImage(im, sx, sy, sw, sh, -w / 2, -h / 2, w, h); ctx.restore();
+}
+
+const LETTER = (k) => k < 26 ? String.fromCharCode(65 + k) : 'A' + String.fromCharCode(65 + k - 26);
+// Cards lie upright (portrait) in the displayed photos unless their grid rot is odd.
+const floorPortrait = () => !(cards.cards.find(c => c.grid)?.grid.rot % 2);
+
+// Floor mini-map: where the cards of a composition lie in the photographed grid.
+// `used` = card indices in composition order; highlighted cells carry the same letter
+// (A, B, C…) as the composition cells. Axes: x = column, y = row, from 1.
+function miniMap(used, cw, big) {
+  const L = cards.layout; if (!L) return document.createElement('span');
+  const ch = Math.round(floorPortrait() ? cw / cards.aspect : cw * cards.aspect);
+  const g = big ? 3 : 1, padL = big ? 22 : 13, padT = big ? 18 : 11;
+  const cv = document.createElement('canvas'); cv.className = 'mini';
+  cv.width = padL + L.cols * (cw + g); cv.height = padT + L.rows * (ch + g);
+  const ctx = cv.getContext('2d');
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `${big ? 11 : 8}px -apple-system, sans-serif`; ctx.fillStyle = '#999';
+  for (let c = 0; c < L.cols; c++) ctx.fillText(c + 1, padL + c * (cw + g) + cw / 2, padT / 2);
+  for (let r = 0; r < L.rows; r++) ctx.fillText(r + 1, padL / 2, padT + r * (ch + g) + ch / 2);
+  const cellXY = (r, c) => [padL + c * (cw + g), padT + r * (ch + g)];
+  cards.cards.forEach(cd => { if (!cd.grid) return; const [x, y] = cellXY(cd.grid.row, cd.grid.col); ctx.fillStyle = '#ddd9d0'; ctx.fillRect(x, y, cw, ch); });
+  for (const p of L.partial_cells) { const [x, y] = cellXY(p.row, p.col); ctx.strokeStyle = '#c0392b'; ctx.setLineDash([2, 2]); ctx.strokeRect(x + .5, y + .5, cw - 1, ch - 1); ctx.setLineDash([]); }
+  ctx.font = `bold ${big ? 14 : 10}px -apple-system, sans-serif`;
+  used.forEach((i, k) => {
+    const gp = gridOf(i); if (!gp) return; const [x, y] = cellXY(gp.row, gp.col);
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(x, y, cw, ch);
+    ctx.fillStyle = '#fff'; ctx.fillText(LETTER(k), x + cw / 2, y + ch / 2 + 1);
+  });
+  return cv;
+}
+
+const opt = () => ({ photo: $('optPhoto').checked, seams: $('optSeams').checked, gap: $('optGap').checked, size: +$('optSize').value });
+
+async function load() {
+  cards = await (await fetch(D + 'cards.json')).json();
+  try { matches = await (await fetch(D + 'matches.json')).json(); } catch { matches = { groups: [] }; }
+  groupKey = matches.groups[0]?.key;
+  render();
+}
+
+// Draw one composition. Cell size = piece size (all equal within a group); `scale` px per mask px.
+async function drawComp(canvas, res, rows, cols, scale, o) {
+  const p0 = res.cells[0];
+  const cw = p0.w * scale, ch = p0.h * scale; // rot is 0/2 for rects; squares are square
+  const gap = o.gap ? Math.max(3, Math.round(cw * 0.04)) : 0;
+  canvas.width = Math.round(cols * cw + (cols - 1) * gap);
+  canvas.height = Math.round(rows * ch + (rows - 1) * gap);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const imgs = await Promise.all(res.cells.map(c => img(o.photo ? cards.cards[c.card].photo : cards.cards[c.card].mask)));
+  res.cells.forEach((c, i) => {
+    const r = Math.floor(i / cols), k = i % cols;
+    const x = k * (cw + gap), y = r * (ch + gap);
+    ctx.save();
+    ctx.translate(x + cw / 2, y + ch / 2);
+    ctx.rotate(c.rot * Math.PI / 2);
+    const w = c.w * scale, h = c.h * scale;
+    ctx.drawImage(imgs[i], 0, c.y, c.w, c.h, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  });
+  const bs = Math.max(13, Math.min(26, cw * 0.16));
+  ctx.font = `bold ${Math.round(bs * 0.62)}px -apple-system, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  res.cells.forEach((c, i) => {
+    const x = (i % cols) * (cw + gap) + 4, y = Math.floor(i / cols) * (ch + gap) + 4;
+    ctx.fillStyle = 'rgba(192,57,43,.9)'; ctx.beginPath(); ctx.arc(x + bs / 2, y + bs / 2, bs / 2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(LETTER(i), x + bs / 2, y + bs / 2 + 1);
+  });
+  if (o.seams && !o.gap) {
+    ctx.lineWidth = 1;
+    for (const s of res.seams) {
+      const q = Math.min(1, s.crossings * 6 / Math.max(1, s.crossings * 6 + s.unmatched));
+      ctx.strokeStyle = `hsla(${Math.round(q * 120)},70%,45%,.55)`;
+      const ra = Math.floor(s.a / cols), ka = s.a % cols;
+      ctx.beginPath();
+      if (s.b === s.a + 1) { const x = (ka + 1) * cw; ctx.moveTo(x, ra * ch); ctx.lineTo(x, (ra + 1) * ch); }
+      else { const y = (ra + 1) * ch; ctx.moveTo(ka * cw, y); ctx.lineTo((ka + 1) * cw, y); }
+      ctx.stroke();
+    }
+  }
+}
+
+function describeCell(c, k) {
+  const id = `<b>${LETTER(k)}</b> (${lab(c.card)})`;
+  const crop = c.h === c.w && cards.height !== cards.width ? `@${c.y}` : '';
+  const rot = c.rot ? ` ${c.rot * 90}°` : '';
+  return id + crop + rot;
+}
+
+function renderNav() {
+  const nav = $('nav'); nav.innerHTML = '';
+  if (tab !== 'matches') { nav.style.display = 'none'; return; }
+  nav.style.display = '';
+  let lastMode = null;
+  for (const g of matches.groups) {
+    if (g.mode !== lastMode) {
+      const h = document.createElement('h3');
+      h.textContent = g.mode === 'rect' ? 'Full cards' : 'Square crops (middle third kept)';
+      nav.appendChild(h); lastMode = g.mode;
+    }
+    const a = document.createElement('a');
+    a.className = g.key === groupKey ? 'on' : '';
+    a.innerHTML = `<span>${g.title.replace(/^(Rect|Square) /, '')}</span><small>${g.results.length}</small>`;
+    a.onclick = () => { groupKey = g.key; render(); };
+    nav.appendChild(a);
+  }
+}
+
+async function renderMatches(el) {
+  const g = matches.groups.find(g => g.key === groupKey);
+  if (!g) { el.textContent = 'No matches.json yet — run `poppygrid match`.'; return; }
+  el.innerHTML = `<h2>${g.title}</h2><p class="sub">${g.results.length} best, distinct card layouts · cost = loose ink − α·strokes crossing seams (lower is better) · strokes = ink runs continuing across a seam · loose = ink bins (of 256 per edge) with no partner · search ${g.searched_ms} ms</p>`;
+  const wrap = document.createElement('div'); wrap.className = 'grid'; el.appendChild(wrap);
+  const o = opt();
+  const p0 = g.results[0]?.cells[0];
+  for (const [i, r] of g.results.entries()) {
+    const box = document.createElement('div'); box.className = 'res';
+    const cv = document.createElement('canvas');
+    const row = document.createElement('div'); row.className = 'row';
+    row.appendChild(cv); row.appendChild(miniMap(r.cells.map(c => c.card), 11, false));
+    box.appendChild(row);
+    box.insertAdjacentHTML('beforeend', `<div class="meta"><span>#${i + 1}</span><span>cost <b>${r.cost.toFixed(1)}</b></span><span><b>${r.crossings}</b> strokes · <b>${r.unmatched}</b> loose</span></div><div class="ids">${r.cells.map(describeCell).join(' · ')}</div>`);
+    box.onclick = () => openBig(r, g);
+    wrap.appendChild(box);
+    const scale = o.size / p0.w;
+    drawComp(cv, r, g.rows, g.cols, scale, o);
+  }
+}
+
+async function openBig(r, g) {
+  const o = opt();
+  const cv = $('big');
+  const maxW = innerWidth * 0.92 - 420, maxH = innerHeight * 0.8;
+  const p0 = r.cells[0];
+  const scale = Math.min(maxW / (g.cols * p0.w), maxH / (g.rows * p0.h), 1);
+  await drawComp(cv, r, g.rows, g.cols, scale * 0.85, o);
+  $('bigMap').innerHTML = ''; $('bigMap').appendChild(miniMap(r.cells.map(c => c.card), 30, true));
+  $('bigInfo').innerHTML = `<div>${g.title} · cost ${r.cost.toFixed(1)} · ${r.crossings} strokes cross · ${r.unmatched} loose bins</div><div>${r.cells.map(describeCell).join(' · ')}</div>` +
+    `<div class="seamtbl">${r.seams.map(s => `${LETTER(s.a)}|${LETTER(s.b)}: ${s.crossings} strokes / ${s.unmatched} loose`).join(' &nbsp; ')}</div><div class="seamtbl">map: letters match the composition cells (A, B, C… in reading order) · axes x = column, y = row, from 1 · dashed = card never fully photographed</div><div class="seamtbl">click or Esc to close · (x,y) = floor-grid column,row · @y = square-crop offset px · rotation clockwise</div>`;
+  $('modal').classList.add('on');
+}
+$('modal').onclick = () => $('modal').classList.remove('on');
+addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').classList.remove('on'); });
+
+async function renderCards(el) {
+  const L = cards.layout, o = opt();
+  const port = floorPortrait(); const cw = Math.round(port ? o.size * 0.8 : o.size * 1.25), chh = Math.round(port ? cw / cards.aspect : cw * cards.aspect);
+  el.innerHTML = `<h2>Floor grid — ${L ? `${L.rows} rows × ${L.cols} columns` : 'no layout'}</h2><p class="sub">${cards.cards.length} cards extracted, laid out as the photos display, upright as they lay · labels are x,y = column,row from 1 · positions reconstructed by stitching the ${cards.photos.length} overlapping photos · dashed = cut off in every photo, so not extracted · hover for details · "photo" toggles mask/photo</p>`;
+  if (!L) return renderCardList(el);
+  const fl = document.createElement('div'); fl.className = 'floor';
+  fl.style.gridTemplateColumns = `24px repeat(${L.cols}, auto)`;
+  fl.appendChild(document.createElement('span'));
+  for (let c = 0; c < L.cols; c++) fl.insertAdjacentHTML('beforeend', `<div class="hd">${c + 1}</div>`);
+  const at = new Map(); cards.cards.forEach((cd, i) => cd.grid && at.set(cd.grid.row * 1000 + cd.grid.col, i));
+  const partial = new Map(L.partial_cells.map(p => [p.row * 1000 + p.col, p]));
+  const draws = [];
+  for (let r = 0; r < L.rows; r++) {
+    fl.insertAdjacentHTML('beforeend', `<div class="hd">${r + 1}</div>`);
+    for (let c = 0; c < L.cols; c++) {
+      const i = at.get(r * 1000 + c), cell = document.createElement('div');
+      if (i === undefined) {
+        const p = partial.get(r * 1000 + c);
+        cell.className = 'cell ' + (p ? 'missing' : 'empty');
+        cell.style.width = cw + 8 + 'px'; cell.style.height = chh + 8 + 'px';
+        if (p) cell.innerHTML = `<b>${p.label}</b>cut off in<br>${p.photos.join(', ')}`;
+      } else {
+        const cd = cards.cards[i];
+        cell.className = 'cell';
+        cell.title = `${cd.grid.label} · ${cd.id} · ink ${(cd.ink_fraction * 100).toFixed(1)}% · seen in ${cd.sightings.map(s => s.photo).join(', ')}`;
+        const cv = document.createElement('canvas'); cv.width = cw; cv.height = chh;
+        cell.appendChild(cv); cell.insertAdjacentHTML('beforeend', `<span class="lbl">${cd.grid.label}</span>`);
+        draws.push(img(o.photo ? cd.photo : cd.mask).then(im => {
+          const rot = cd.grid.rot, w = rot % 2 ? chh : cw, h = rot % 2 ? cw : chh;
+          drawRot(cv.getContext('2d'), im, 0, 0, im.width, im.height, cw / 2, chh / 2, w, h, rot);
+        }));
+      }
+      fl.appendChild(cell);
+    }
+  }
+  el.appendChild(fl);
+  const loose = cards.cards.filter(c => !c.grid);
+  if (loose.length) { el.insertAdjacentHTML('beforeend', `<h2 style="margin-top:20px">Not placed</h2>`); renderCardList(el, loose); }
+  if (L.conflicts.length) el.insertAdjacentHTML('beforeend', `<p class="sub">conflicts: ${L.conflicts.join(', ')}</p>`);
+  await Promise.all(draws);
+}
+
+function renderCardList(el, list = cards.cards) {
+  const wrap = document.createElement('div'); wrap.className = 'grid'; el.appendChild(wrap);
+  for (const c of list) {
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = `<div class="pair"><img src="${D + c.mask}"><img src="${D + c.photo}"></div><div class="meta"><b>${c.grid?.label ?? c.id}</b><span>ink ${(c.ink_fraction * 100).toFixed(1)}%</span></div>`;
+    wrap.appendChild(d);
+  }
+}
+
+function renderPhotos(el) {
+  el.innerHTML = `<h2>Detection overlays</h2><p class="sub">green = extracted card (edges refined), yellow = coarse edges only, red = rejected (cut off by photo edge or bad shape)</p>`;
+  for (const p of cards.photos) {
+    el.insertAdjacentHTML('beforeend', `<div class="photo"><div class="meta"><b>${p.name}</b><span>${p.detected} cards</span></div><img loading="lazy" src="${D + p.debug}"></div>`);
+  }
+}
+
+function render() {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  renderNav();
+  const el = $('content'); el.innerHTML = '';
+  if (tab === 'matches') renderMatches(el);
+  else if (tab === 'cards') renderCards(el);
+  else renderPhotos(el);
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+['optPhoto', 'optSeams', 'optGap'].forEach(id => $(id).onchange = render);
+$('optSize').oninput = () => { clearTimeout(window._t); window._t = setTimeout(render, 120); };
+load();
+</script>
+</body>
+</html>

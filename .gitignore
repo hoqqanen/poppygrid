@@ -1,0 +1,10 @@
+target/
+data/cache/
+raw/
+data/
+*.HEIC
+*.heic
+*.png
+*.jpg
+*.jpeg
+.DS_Store

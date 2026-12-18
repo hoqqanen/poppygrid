@@ -1,0 +1,54 @@
+K=2 f=2 rho=0.25       cols/axis=13  random: guar=15  k50= 5 k90= 7 | optimized: guar= 9 k50= 5 k90= 5 sets= 71331 P8=1.00 P10=1.00
+      random  rare-edges/card [18, 15, 7, 5, 0]  (2-rare: 4 adjacent, 3 opposite)  common-corners/card [8, 4, 15, 0, 18]
+      opt     rare-edges/card [8, 30, 7, 0, 0]  (2-rare: 7 adjacent, 0 opposite)  common-corners/card [0, 7, 30, 0, 8]
+K=2 f=2 rho=0.5        cols/axis=25  random: guar=25  k50= 8 k90=12 | optimized: guar=24 k50= 7 k90=10 sets=  6270 P8=0.69 P10=0.90
+      random  rare-edges/card [0, 11, 21, 13, 0]  (2-rare: 14 adjacent, 7 opposite)  common-corners/card [20, 14, 11, 0, 0]
+      opt     rare-edges/card [2, 13, 15, 11, 4]  (2-rare: 13 adjacent, 2 opposite)  common-corners/card [17, 13, 13, 0, 2]
+K=2 f=2 rho=0.75       cols/axis=36  random: guar=42  k50=26 k90=34 | optimized: guar=34 k50=15 k90=21 sets=   144 P8=0.06 P10=0.14
+      random  rare-edges/card [0, 1, 8, 25, 11]  (2-rare: 4 adjacent, 4 opposite)  common-corners/card [40, 4, 1, 0, 0]
+      opt     rare-edges/card [0, 4, 9, 14, 18]  (2-rare: 8 adjacent, 1 opposite)  common-corners/card [33, 8, 4, 0, 0]
+K=2 f=3 rho=0.25       cols/axis=10  random: guar=14  k50= 5 k90= 6 | optimized: guar=10 k50= 5 k90= 6 sets= 66600 P8=1.00 P10=1.00
+      random  rare-edges/card [13, 19, 11, 1, 1]  (2-rare: 8 adjacent, 3 opposite)  common-corners/card [5, 8, 19, 0, 13]
+      opt     rare-edges/card [6, 31, 7, 1, 0]  (2-rare: 6 adjacent, 1 opposite)  common-corners/card [2, 6, 31, 0, 6]
+K=2 f=3 rho=0.5        cols/axis=17  random: guar=22  k50= 7 k90=10 | optimized: guar=20 k50= 7 k90=10 sets=  7613 P8=0.78 P10=0.95
+      random  rare-edges/card [4, 11, 13, 15, 2]  (2-rare: 10 adjacent, 3 opposite)  common-corners/card [20, 10, 11, 0, 4]
+      opt     rare-edges/card [1, 11, 24, 5, 4]  (2-rare: 20 adjacent, 4 opposite)  common-corners/card [13, 20, 11, 0, 1]
+K=2 f=3 rho=0.75       cols/axis=25  random: guar=35  k50=16 k90=22 | optimized: guar=32 k50=15 k90=19 sets=   131 P8=0.06 P10=0.15
+      random  rare-edges/card [0, 0, 10, 22, 13]  (2-rare: 8 adjacent, 2 opposite)  common-corners/card [37, 8, 0, 0, 0]
+      opt     rare-edges/card [0, 2, 9, 18, 16]  (2-rare: 8 adjacent, 1 opposite)  common-corners/card [35, 8, 2, 0, 0]
+K=3 f=2 rho=0.25       cols/axis=14  random: guar=16  k50= 6 k90= 7 | optimized: guar=15 k50= 5 k90= 7 sets= 25345 P8=0.99 P10=1.00
+      random  rare-edges/card [13, 23, 6, 3, 0]  (2-rare: 4 adjacent, 2 opposite)  common-corners/card [5, 4, 23, 0, 13]
+      opt     rare-edges/card [16, 16, 11, 2, 0]  (2-rare: 10 adjacent, 1 opposite)  common-corners/card [3, 10, 16, 0, 16]
+K=3 f=2 rho=0.5        cols/axis=26  random: guar=31  k50=10 k90=14 | optimized: guar=27 k50= 9 k90=13 sets=  1336 P8=0.35 P10=0.66
+      random  rare-edges/card [2, 11, 17, 13, 2]  (2-rare: 12 adjacent, 5 opposite)  common-corners/card [20, 12, 11, 0, 2]
+      opt     rare-edges/card [0, 13, 20, 9, 3]  (2-rare: 18 adjacent, 2 opposite)  common-corners/card [14, 18, 13, 0, 0]
+K=3 f=2 rho=0.75       cols/axis=37  random: guar=42  k50=26 k90=34 | optimized: guar=35 k50=20 k90=26 sets=    26 P8=0.01 P10=0.03
+      random  rare-edges/card [0, 1, 9, 23, 12]  (2-rare: 4 adjacent, 5 opposite)  common-corners/card [40, 4, 1, 0, 0]
+      opt     rare-edges/card [0, 0, 13, 18, 14]  (2-rare: 10 adjacent, 3 opposite)  common-corners/card [35, 10, 0, 0, 0]
+K=3 f=3 rho=0.25       cols/axis=11  random: guar=15  k50= 6 k90= 8 | optimized: guar=14 k50= 6 k90= 7 sets= 22562 P8=0.99 P10=1.00
+      random  rare-edges/card [11, 24, 6, 4, 0]  (2-rare: 5 adjacent, 1 opposite)  common-corners/card [5, 5, 24, 0, 11]
+      opt     rare-edges/card [10, 23, 11, 1, 0]  (2-rare: 11 adjacent, 0 opposite)  common-corners/card [1, 11, 23, 0, 10]
+K=3 f=3 rho=0.5        cols/axis=18  random: guar=26  k50= 9 k90=13 | optimized: guar=23 k50= 9 k90=12 sets=  1517 P8=0.42 P10=0.76
+      random  rare-edges/card [3, 9, 18, 15, 0]  (2-rare: 11 adjacent, 7 opposite)  common-corners/card [22, 11, 9, 0, 3]
+      opt     rare-edges/card [0, 11, 23, 11, 0]  (2-rare: 18 adjacent, 5 opposite)  common-corners/card [16, 18, 11, 0, 0]
+K=3 f=3 rho=0.75       cols/axis=26  random: guar=38  k50=19 k90=25 | optimized: guar=34 k50=17 k90=22 sets=    57 P8=0.02 P10=0.07
+      random  rare-edges/card [0, 4, 8, 14, 19]  (2-rare: 6 adjacent, 2 opposite)  common-corners/card [35, 6, 4, 0, 0]
+      opt     rare-edges/card [0, 5, 4, 19, 17]  (2-rare: 1 adjacent, 3 opposite)  common-corners/card [39, 1, 5, 0, 0]
+K=4 f=2 rho=0.25       cols/axis=15  random: guar=19  k50= 7 k90= 9 | optimized: guar=18 k50= 6 k90= 8 sets=  9617 P8=0.92 P10=1.00
+      random  rare-edges/card [14, 20, 9, 2, 0]  (2-rare: 4 adjacent, 5 opposite)  common-corners/card [7, 4, 20, 0, 14]
+      opt     rare-edges/card [14, 21, 7, 3, 0]  (2-rare: 7 adjacent, 0 opposite)  common-corners/card [3, 7, 21, 0, 14]
+K=4 f=2 rho=0.5        cols/axis=27  random: guar=33  k50=13 k90=18 | optimized: guar=29 k50=11 k90=16 sets=   475 P8=0.16 P10=0.38
+      random  rare-edges/card [3, 7, 23, 9, 3]  (2-rare: 13 adjacent, 10 opposite)  common-corners/card [22, 13, 7, 0, 3]
+      opt     rare-edges/card [3, 8, 20, 12, 2]  (2-rare: 18 adjacent, 2 opposite)  common-corners/card [16, 18, 8, 0, 3]
+K=4 f=2 rho=0.75       cols/axis=38  random: guar=43  k50=31 k90=38 | optimized: guar=36 k50=21 k90=27 sets=    23 P8=0.01 P10=0.03
+      random  rare-edges/card [0, 1, 9, 23, 12]  (2-rare: 7 adjacent, 2 opposite)  common-corners/card [37, 7, 1, 0, 0]
+      opt     rare-edges/card [0, 2, 10, 18, 15]  (2-rare: 10 adjacent, 0 opposite)  common-corners/card [33, 10, 2, 0, 0]
+K=4 f=3 rho=0.25       cols/axis=12  random: guar=19  k50= 7 k90= 9 | optimized: guar=16 k50= 7 k90= 9 sets=  7841 P8=0.89 P10=0.99
+      random  rare-edges/card [12, 21, 10, 1, 1]  (2-rare: 4 adjacent, 6 opposite)  common-corners/card [8, 4, 21, 0, 12]
+      opt     rare-edges/card [12, 19, 13, 1, 0]  (2-rare: 9 adjacent, 4 opposite)  common-corners/card [5, 9, 19, 0, 12]
+K=4 f=3 rho=0.5        cols/axis=19  random: guar=28  k50=11 k90=15 | optimized: guar=26 k50=11 k90=14 sets=   664 P8=0.22 P10=0.49
+      random  rare-edges/card [3, 14, 12, 12, 4]  (2-rare: 5 adjacent, 7 opposite)  common-corners/card [23, 5, 14, 0, 3]
+      opt     rare-edges/card [2, 10, 21, 10, 2]  (2-rare: 15 adjacent, 6 opposite)  common-corners/card [18, 15, 10, 0, 2]
+K=4 f=3 rho=0.75       cols/axis=27  random: guar=39  k50=21 k90=27 | optimized: guar=35 k50=18 k90=24 sets=    34 P8=0.01 P10=0.05
+      random  rare-edges/card [0, 1, 9, 21, 14]  (2-rare: 4 adjacent, 5 opposite)  common-corners/card [40, 4, 1, 0, 0]
+      opt     rare-edges/card [0, 0, 9, 24, 12]  (2-rare: 7 adjacent, 2 opposite)  common-corners/card [38, 7, 0, 0, 0]

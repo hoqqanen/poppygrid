@@ -1,0 +1,118 @@
+# Edge-colour decks: when does every small hand contain a 2×2?
+
+An aside from the main project, treated as pure combinatorics. Each card edge is reduced to a colour (a barcode class). Two edges match when their colours match. Question: for a deck of 30–60 cards, what colour structures guarantee that **every** hand of fewer than 12 cards contains a 2×2 whose four internal seams all match? And what happens when there are many rare colours?
+
+Code: `src/` (Rust, `cargo run --release -- <uniform|heavy|opt|rule> ...`). Raw tables: `results/`.
+
+## Model
+
+- A card has edges T, R, B, L. A 2×2 uses 4 distinct cards and has 4 internal seams: A.R=B.L, C.R=D.L, A.B=C.T, B.B=D.T.
+- **Rotation.** `rot=2` (default): cards can be turned 180°, as rectangular cards can. `rot=1`: no rotation. `rot=4`: square cards.
+- **Palindromic vs chiral.** In the default model colour c matches c. In the "chiral" variant each edge is a barcode read clockwise, so a match needs the barcode to meet its own reversal: type c matches only c̄. Real ink strokes are chiral unless they're drawn symmetric.
+- With `rot ≤ 2`, left/right edges only ever meet left/right edges, and top/bottom only meet top/bottom. So there are really **two independent palettes, one horizontal and one vertical**. A colour shared between the two axes does nothing. With `rot=4` there is one palette.
+- **Guarantee number G** = (largest 2×2-free set of cards) + 1. Any hand of G cards contains a 2×2, and there is a hand of G−1 cards that doesn't. Since the deck is shuffled, G is the worst case over all deals. It's computed by branch and bound, which is exact unless marked `?` in the tables (then it's the best of a heavy local search plus a timed exact run). **k50 / k90** = hand size at which a random deal contains a 2×2 with 50% / 90% probability (20k simulated deals).
+
+A useful way to see it: a card in a 2×2 uses exactly one **corner**, meaning two adjacent edges (top-left cell uses R+B, top-right uses L+B, and so on). With 180° rotation, corners {RB, LT} can fill the TL/BR cells and {LB, RT} can fill TR/BL. In the plane of (horizontal colour × vertical colour), a 2×2 is a rectangle whose four corner points come from four different cards, with alternating corner types. A rare colour on an edge kills both corners that use that edge.
+
+## 1. Balanced palettes (every colour equally common)
+
+`rot=2`, palindromic. C = colours **per axis**. G is the worst over 6 random decks.
+
+| C per axis | N=30: G | k50 / k90 | N=45: G | N=60: G | E[#2×2 sets in 8 cards] |
+|---|---|---|---|---|---|
+| 2 | 8 | 4 / 5 | 8 | 8 | ~65 |
+| 3 | 8 | 4 / 5 | 9 | 9 | ~45 |
+| 4 | 10 | 5 / 6 | 11 | 10 | ~25 |
+| **5** | **10** | 5 / 7 | **11** | **12** | ~13 |
+| 6 | 12 | 6 / 7 | 13 | 14 | ~6.5 |
+| 8 | 15 | 7 / 9 | 17 | 17? | ~2 |
+| 10 | 18 | 9 / 11 | 20 | 21? | ~0.8 |
+| 12 | 21 | 10 / 13 | 23 | 25? | ~0.4 |
+
+Takeaways:
+- **G ≈ 2C + 1** and barely depends on deck size. The number of 2×2s grows like N⁴, but the worst case is set by the palette. Deck size is close to free.
+- **A guarantee under 12 needs about ≤ 5 colours per axis** (≤ 4 at N=60) with random placement. Optimized placement buys about one more colour (C=6 at N=45: G 12 → 11, see §3).
+- The gap between typical and worst case is large. At C = 8, a random 7-card hand has a 2×2 half the time, yet G = 15–17. A guarantee is a much stronger demand than "usually".
+- At C ≤ 5, an 8-card hand holds 13–65 distinct 2×2s on average. A hand that is **guaranteed** to have one usually has many.
+
+### Rules variants (N=45)
+
+| variant | colours for G ≤ 11 | G at C=5 per axis | notes |
+|---|---|---|---|
+| rot=2, palindromic | 5 per axis (10 total) | 11 | baseline |
+| rot=4 (square), one shared palette | ~8 total (~6 at N=60) | 10 shared → 13 | per total colour, similar to rot=2 |
+| rot=2, **chiral** | none (C=2 already gives 17) | 22 | the matching probability halves; behaves like double the colours |
+| rot=1 (no rotation) | none (C=2 gives 24) | 30 | an adversary keeps cards whose (L,R) can't chain, e.g. all "A→B" |
+
+Rotation is essential. Flipping a card turns an L→R "A→B" card into "B→A", so it can chain with its twins. Without rotation, a large set of identical-direction cards never forms a row. **Chirality matters just as much.** If the physical barcodes aren't palindromes, each colour effectively becomes a +/− pair that only matches its opposite, which roughly doubles G.
+
+## 2. Heavy-tailed palettes with random placement
+
+Per axis: K common colours share the "common" edges, and the remaining fraction ρ of edge slots get rare colours that each appear f times. N=45, rot=2 (`results/heavy_random_N45.txt`).
+
+| K | f | ρ | colours per axis | G | k50 / k90 |
+|---|---|---|---|---|---|
+| 2 | – | 0 | 2 | 8 | 4 / 4 |
+| 2 | 2 | 0.25 | 13 | 16 | 5 / 6 |
+| 2 | 2 | 0.50 | 25 | 28 | 8 / 12 |
+| 2 | 3 | 0.25 | 10 | 14 | 5 / 6 |
+| 2 | 5 | 0.25 | 7 | 12 | 5 / 6 |
+| 3 | 2 | 0.25 | 14 | 17 | 6 / 8 |
+| 4 | 2 | 0.25 | 15 | 21 | 7 / 9 |
+| 6 | 2 | 0.25 | 17 | 23 | 9 / 12 |
+
+With random placement, rare colours are expensive:
+- A colour that appears only twice is almost a dead edge. It enables one specific seam, and only if both cards are dealt.
+- Placed at random, rare edges pile up: some cards get 2–3 of them, including on opposite sides. That leaves them with no usable corner, and those cards go straight into the adversary's 2×2-free set.
+- The typical deal hardly suffers (k50 stays 5–6 at ρ = 0.25), but the guarantee jumps from 8 to 16.
+
+## 3. Placing the rare colours deliberately (designing the print run)
+
+Same colour counts, but the designer chooses **which edges** get which colours. Simulated annealing over edge swaps minimizes G (`results/opt_*.txt`, N=45).
+
+| profile (per axis) | random G | designed G | designed k50 / k90 |
+|---|---|---|---|
+| uniform C=5 | 10 | 10 | 5 / 6 |
+| uniform C=6 | 12 | **11** | 6 / 7 |
+| uniform C=10 | 19 | 18 | 8 / 11 |
+| **K=2 common + 11 pair-colours (ρ=0.25)** | 15 | **9** | 5 / 5 |
+| K=2 common + 7 triple-colours (ρ=0.25) | 14 | **10** | 5 / 6 |
+| K=3 + 11 pair-colours (ρ=0.25) | 16 | 15 | 5 / 7 |
+| K=2 + 23 pair-colours (ρ=0.5) | 25 | 24 | 7 / 10 |
+| K=2 + 34 pair-colours (ρ=0.75) | 42 | 34 | 15 / 21 |
+
+The structure the optimizer converges to:
+- **About one rare edge per card.** In the K=2, ρ=0.25 design, 30 cards have exactly 1 rare edge, 8 have none and 7 have 2. **No card has rare edges on opposite sides.**
+- One rare edge leaves a card with two common corners, **one of each type**, so it can still fill any cell of a 2×2. Two adjacent rare edges leave one corner. Two opposite rare edges leave none.
+- So ρ ≈ 0.25 per axis (one rare edge per card across both axes) is the natural budget. Beyond that, G climbs quickly whatever you do.
+
+### The placement rule alone, without an optimizer (`results/heavy_rule_vs_random.txt`)
+
+Rule: deal rare edges out so that no card gets a second until every card has one, and make a second one go on the other axis (so it's adjacent). Mean G over 4 decks:
+
+| N | K | f | ρ | rare colours (both axes) | random G | rule G |
+|---|---|---|---|---|---|---|
+| 30 | 2 | 2 | 0.25 | 16 | 11.0 | **9.0** |
+| 30 | 2 | 3 | 0.25 | 10 | 10.2 | **8.5** |
+| 45 | 2 | 2 | 0.125 | 12 | 9.8 | **8.5** |
+| 45 | 2 | 3 | 0.25 | 16 | 13.5 | **10.8** |
+| 60 | 2 | 2 | 0.125 | 16 | 12.0 | **10.0** |
+| 60 | 2 | 3 | 0.25 | 20 | 14.2 | **12.2** |
+| 60 | 2 | 2 | 0.25 | 30 | 17.8 | 12.5 |
+| 45 | 3 | 3 | 0.25 | 16 | 15.8 | 14.5 |
+
+The rule gets most of the optimizer's gain at N=30, and part of it at larger N. What remains (optimizer 9 vs rule 11 at N=45) comes from also spreading the **common** colours, so that no large group of cards shares a colour combination that can't close a rectangle.
+
+## Answers
+
+1. **Fewer than 12 cards, always containing a 2×2, is achievable at every size from 30 to 60.** The budget is about **4–5 matching classes per axis** (8–10 in all), or about 6–8 shared classes for square cards. Deck size hardly matters.
+2. **Many rare colours plus a few common ones works, with a budget.** Per axis: 2 very common colours (each on ~35–40% of that axis's edges) plus a long tail of colours appearing 2–3 times. That gives G = 9–10 at N=30–45, **as long as each card carries at most one rare edge (two only if adjacent)**. That's roughly 10–22 rare colours in all. With 3+ common colours, or rare edges on more than ~25% of slots, the guarantee goes past 12 (though the typical deal still often has a 2×2 by 6–8 cards).
+3. **The rare colours aren't what deliver the guarantee.** Two common classes per axis do that. The rare colours are "special" seams: they let a particular pair of cards connect and add variety, but a pair-colour joins one specific pair of cards, so it rarely decides whether a hand has a 2×2.
+4. **For real barcodes:** make each edge's mark **palindromic** (symmetric along the edge), or treat a barcode and its reversal as one class. Otherwise every class splits into a +/− pair, the effective palette doubles, and the guarantee roughly doubles too.
+5. **Rotation must be allowed** (at least 180°). Without it, even 2 colours per axis give G ≥ 17.
+
+## Caveats
+
+- Matching is exact equality of classes. Fuzzy barcode matching (near-misses that count) acts like fewer classes and helps.
+- G is exact except where marked `?` in `results/`. There the true value could be higher, if search missed a larger 2×2-free set, but not lower.
+- For random and optimized decks, results come from 4–6 decks or one annealing run per setting, so individual G values vary by ±1–2.
